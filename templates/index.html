@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Record Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+<h1>Student Record Management System</h1>
+
+<form action="/add" method="POST">
+
+    <label>Student ID</label>
+    <input type="text" name="student_id">
+
+    <label>Name</label>
+    <input type="text" name="name">
+
+    <label>Department</label>
+    <input type="text" name="department">
+
+    <label>Year</label>
+    <input type="number" name="year">
+
+    <label>Phone</label>
+    <input type="text" name="phone">
+
+    <button type="submit">Add Student</button>
+
+</form>
+<br>
+
+<a href="/view">
+    <button type="button">Show Students</button>
+</a>
+</div>
+
+</body>
+</html>
