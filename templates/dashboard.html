@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | StudentHub{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div>
+        <span class="small-label">STUDENT MANAGEMENT SYSTEM</span>
+
+        <h1>
+            Manage your student records
+            <br>
+            <span>efficiently and securely.</span>
+        </h1>
+
+        <p>
+            Add, view, edit and manage student information
+            from one simple dashboard.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('add_student') }}" class="btn primary">
+                ＋ Add New Student
+            </a>
+
+            <a href="{{ url_for('students') }}" class="btn light">
+                View Students →
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-icon">
+        🎓
+    </div>
+
+</section>
+
+
+<section class="stats-grid">
+
+    <div class="stat-card purple">
+        <div class="stat-icon">👨‍🎓</div>
+        <div>
+            <h2>{{ total_students }}</h2>
+            <p>Total Students</p>
+        </div>
+    </div>
+
+    <div class="stat-card blue">
+        <div class="stat-icon">💻</div>
+        <div>
+            <h2>{{ cse_students }}</h2>
+            <p>CSE Students</p>
+        </div>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-icon">🌐</div>
+        <div>
+            <h2>{{ it_students }}</h2>
+            <p>IT Students</p>
+        </div>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-icon">📡</div>
+        <div>
+            <h2>{{ ece_students }}</h2>
+            <p>ECE Students</p>
+        </div>
+    </div>
+
+</section>
+
+
+<section class="section-card">
+
+    <div class="section-header">
+        <div>
+            <span class="small-label">RECORDS</span>
+            <h2>Recent Student Records</h2>
+        </div>
+
+        <a href="{{ url_for('students') }}" class="view-all">
+            View All →
+        </a>
+    </div>
+
+
+    {% if students %}
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for student in students %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ student['roll_no'] }}</strong>
+                    </td>
+
+                    <td>
+                        <div class="student-name">
+                            <div class="avatar">
+                                {{ student['name'][0]|upper }}
+                            </div>
+
+                            <span>{{ student['name'] }}</span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="badge blue-badge">
+                            {{ student['department'] or 'N/A' }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ student['year'] or 'N/A' }}
+                    </td>
+
+                    <td>
+                        <a class="action-btn"
+                           href="{{ url_for('view_student',
+                           student_id=student['id']) }}">
+                            👁 View
+                        </a>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div>🎓</div>
+            <h3>No Student Records</h3>
+            <p>Add your first student to get started.</p>
+
+            <a href="{{ url_for('add_student') }}"
+               class="btn primary">
+                ＋ Add Student
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
