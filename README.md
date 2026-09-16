@@ -79,4 +79,6 @@ Divyabharathi R
 B.E. Computer Science and Engineering
 
 Conclusion
-The Student Record Management System provides a simple and efficient way to manage student information digitally. It successfully performs CRUD operations using Flask and SQLite.
+The Student Record Management System provides a simple
+and efficient way to manage student information digitally.
+ It successfully performs CRUD operations using Flask and SQLite.
