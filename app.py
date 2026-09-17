@@ -9,7 +9,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "database.db")
 
 
-# ---------------- DATABASE ----------------
+# ================= DATABASE =================
 
 def get_db():
     conn = sqlite3.connect(DATABASE)
@@ -33,9 +33,10 @@ def init_db():
         )
     """)
 
-    # Add missing columns if an older database already exists
-    columns = [row["name"] for row in
-               conn.execute("PRAGMA table_info(students)").fetchall()]
+    columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(students)").fetchall()
+    ]
 
     required_columns = {
         "email": "TEXT",
@@ -55,7 +56,7 @@ def init_db():
     conn.close()
 
 
-# ---------------- DASHBOARD ----------------
+# ================= DASHBOARD =================
 
 @app.route("/")
 def dashboard():
@@ -96,7 +97,7 @@ def dashboard():
     )
 
 
-# ---------------- STUDENTS ----------------
+# ================= STUDENTS =================
 
 @app.route("/students")
 def students():
@@ -106,6 +107,7 @@ def students():
     conn = get_db()
 
     if search:
+
         students = conn.execute("""
             SELECT * FROM students
             WHERE roll_no LIKE ?
@@ -119,7 +121,9 @@ def students():
             f"%{search}%",
             f"%{search}%"
         )).fetchall()
+
     else:
+
         students = conn.execute("""
             SELECT * FROM students
             ORDER BY id DESC
@@ -134,7 +138,7 @@ def students():
     )
 
 
-# ---------------- ADD STUDENT ----------------
+# ================= ADD STUDENT =================
 
 @app.route("/add", methods=["GET", "POST"])
 def add_student():
@@ -149,42 +153,63 @@ def add_student():
         year = request.form.get("year", "").strip()
         gender = request.form.get("gender", "").strip()
 
+        # Old database has a required address column
+        address = request.form.get("address", "").strip()
+
         if not roll_no or not name:
             flash("Roll Number and Full Name are required.", "error")
-            return render_template("add_student.html")
+            return render_template(
+                "add_student.html",
+                form=request.form
+            )
 
         conn = get_db()
 
-        try:
-            conn.execute("""
-                INSERT INTO students
-                (roll_no, name, email, phone, department, year, gender)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                roll_no,
-                name,
-                email,
-                phone,
-                department,
-                year,
-                gender
-            ))
+        # Check duplicate roll number
+        existing = conn.execute(
+            "SELECT id FROM students WHERE roll_no = ?",
+            (roll_no,)
+        ).fetchone()
 
-            conn.commit()
-            flash("Student added successfully!", "success")
-
-        except sqlite3.IntegrityError:
-            flash("Roll Number already exists.", "error")
-
-        finally:
+        if existing:
             conn.close()
+
+            flash(
+                "Roll Number already exists. Please enter a different Roll Number.",
+                "error"
+            )
+
+            return render_template(
+                "add_student.html",
+                form=request.form
+            )
+
+        # Add student
+        conn.execute("""
+            INSERT INTO students
+            (roll_no, name, email, phone, department, year, gender, address)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            roll_no,
+            name,
+            email,
+            phone,
+            department,
+            year,
+            gender,
+            address
+        ))
+
+        conn.commit()
+        conn.close()
+
+        flash("Student added successfully!", "success")
 
         return redirect(url_for("students"))
 
     return render_template("add_student.html")
 
-
-# ---------------- VIEW STUDENT ----------------
+# ================= VIEW STUDENT =================
 
 @app.route("/view/<int:student_id>")
 def view_student(student_id):
@@ -208,7 +233,7 @@ def view_student(student_id):
     )
 
 
-# ---------------- EDIT STUDENT ----------------
+# ================= EDIT STUDENT =================
 
 @app.route("/edit/<int:student_id>", methods=["GET", "POST"])
 def edit_student(student_id):
@@ -238,40 +263,56 @@ def edit_student(student_id):
         if not roll_no or not name:
             flash("Roll Number and Full Name are required.", "error")
             conn.close()
+
             return render_template(
                 "edit_student.html",
                 student=student
             )
 
-        try:
-            conn.execute("""
-                UPDATE students
-                SET roll_no = ?,
-                    name = ?,
-                    email = ?,
-                    phone = ?,
-                    department = ?,
-                    year = ?,
-                    gender = ?
-                WHERE id = ?
-            """, (
-                roll_no,
-                name,
-                email,
-                phone,
-                department,
-                year,
-                gender,
-                student_id
-            ))
+        # Check if another student has the same roll number
+        existing = conn.execute("""
+            SELECT id FROM students
+            WHERE roll_no = ? AND id != ?
+        """, (roll_no, student_id)).fetchone()
 
-            conn.commit()
-            flash("Student details updated successfully!", "success")
+        if existing:
+            conn.close()
 
-        except sqlite3.IntegrityError:
-            flash("Another student already uses this Roll Number.", "error")
+            flash(
+                "Another student already uses this Roll Number.",
+                "error"
+            )
 
+            return render_template(
+                "edit_student.html",
+                student=student
+            )
+
+        conn.execute("""
+            UPDATE students
+            SET roll_no = ?,
+                name = ?,
+                email = ?,
+                phone = ?,
+                department = ?,
+                year = ?,
+                gender = ?
+            WHERE id = ?
+        """, (
+            roll_no,
+            name,
+            email,
+            phone,
+            department,
+            year,
+            gender,
+            student_id
+        ))
+
+        conn.commit()
         conn.close()
+
+        flash("Student details updated successfully!", "success")
 
         return redirect(
             url_for("view_student", student_id=student_id)
@@ -285,7 +326,7 @@ def edit_student(student_id):
     )
 
 
-# ---------------- DELETE STUDENT ----------------
+# ================= DELETE STUDENT =================
 
 @app.route("/delete/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
@@ -305,7 +346,7 @@ def delete_student(student_id):
     return redirect(url_for("students"))
 
 
-# ---------------- RUN ----------------
+# ================= RUN =================
 
 if __name__ == "__main__":
     init_db()

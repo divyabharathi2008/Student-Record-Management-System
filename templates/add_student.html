@@ -5,15 +5,12 @@
 {% block content %}
 
 <div class="page-heading">
-
     <div>
         <span class="small-label">STUDENT RECORD</span>
         <h1>Add New Student</h1>
         <p>Enter the student's information carefully.</p>
     </div>
-
 </div>
-
 
 <div class="form-card">
 
@@ -26,115 +23,94 @@
         </div>
     </div>
 
-
     <form method="POST">
 
         <div class="form-grid">
 
             <div class="form-group">
                 <label>Roll Number *</label>
-
                 <input
                     type="text"
                     name="roll_no"
+                    value="{{ form.roll_no if form else '' }}"
                     placeholder="Example: 24CSE001"
                     required>
             </div>
 
-
             <div class="form-group">
                 <label>Full Name *</label>
-
                 <input
                     type="text"
                     name="name"
+                    value="{{ form.name if form else '' }}"
                     placeholder="Enter student name"
                     required>
             </div>
 
-
             <div class="form-group">
                 <label>Email Address</label>
-
                 <input
                     type="email"
                     name="email"
+                    value="{{ form.email if form else '' }}"
                     placeholder="student@gmail.com">
             </div>
 
-
             <div class="form-group">
                 <label>Phone Number</label>
-
                 <input
                     type="text"
                     name="phone"
+                    value="{{ form.phone if form else '' }}"
                     placeholder="Enter phone number">
             </div>
-
 
             <div class="form-group">
                 <label>Department</label>
 
                 <select name="department">
-
                     <option value="">Select Department</option>
-
                     <option value="CSE">Computer Science (CSE)</option>
                     <option value="IT">Information Technology (IT)</option>
                     <option value="ECE">Electronics (ECE)</option>
                     <option value="EEE">Electrical (EEE)</option>
                     <option value="MECH">Mechanical (MECH)</option>
                     <option value="CIVIL">Civil Engineering</option>
-
                 </select>
-
             </div>
-
 
             <div class="form-group">
                 <label>Year</label>
 
                 <select name="year">
-
                     <option value="">Select Year</option>
-
                     <option value="I Year">I Year</option>
                     <option value="II Year">II Year</option>
                     <option value="III Year">III Year</option>
                     <option value="IV Year">IV Year</option>
-
                 </select>
-
             </div>
-
 
             <div class="form-group">
                 <label>Gender</label>
 
                 <select name="gender">
-
                     <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
-
                 </select>
-
             </div>
 
         </div>
 
-
         <div class="form-actions">
 
-            <a href="{{ url_for('students') }}"
-               class="btn light">
+            <a href="{{ url_for('students') }}" class="btn light">
                 ← Cancel
             </a>
 
-            <button type="submit"
-                    class="btn primary">
+            <button type="submit" class="btn primary">
                 ✓ Save Student
             </button>
 
